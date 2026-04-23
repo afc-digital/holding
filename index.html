@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holding - Jean Peña</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+        :root {
+            --azul-bg: #030b14;
+            --azul-brand: #0B2E59;
+            --naranja-brand: #F26822;
+            --naranja-glow: rgba(242, 104, 34, 0.6);
+            --blanco: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor Principal (Mobile 9:16) */
+        .app-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 9 / 16;
+            background: linear-gradient(180deg, var(--azul-bg) 0%, #06182e 100%);
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(11, 46, 89, 0.5);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Luces de fondo animadas (Le dan "vida" a la app) */
+        .ambient-light {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: drift 12s infinite alternate ease-in-out;
+            z-index: 0;
+        }
+        .light-orange { background: var(--naranja-brand); width: 250px; height: 250px; top: -50px; left: -100px; }
+        .light-blue { background: #00a8ff; width: 300px; height: 300px; bottom: 100px; right: -100px; animation-delay: -5s; }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 60px) scale(1.2); }
+        }
+
+        /* Encabezado */
+        .header {
+            position: absolute;
+            top: 40px;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+        }
+        .header h1 { color: var(--blanco); font-size: 22px; font-weight: 800; margin: 0; letter-spacing: 1px; }
+        .header p { color: var(--naranja-brand); font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; font-weight: 600; }
+
+        /* Líneas de conexión SVG con "Pulsos de energía" */
+        .svg-connections {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+        }
+        .energy-line {
+            stroke: rgba(242, 104, 34, 0.3);
+            stroke-width: 2;
+            stroke-dasharray: 6 6;
+            animation: flowEnergy 2s linear infinite;
+        }
+
+        @keyframes flowEnergy {
+            to { stroke-dashoffset: -24; }
+        }
+
+        /* Contenedores de los Nodos (para la animación de levitación) */
+        .node-wrapper {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            animation: float 4s ease-in-out infinite alternate;
+        }
+
+        /* Posiciones exactas (Forman un pentágono alrededor del centro) */
+        .center-pos { top: 48%; left: 50%; z-index: 15; animation: pulseCore 3s infinite; }
+        .nw-1 { top: 25%; left: 50%; animation-delay: 0.1s; } /* Arriba */
+        .nw-2 { top: 38%; left: 82%; animation-delay: 0.5s; } /* Arriba Der */
+        .nw-3 { top: 62%; left: 72%; animation-delay: 0.9s; } /* Abajo Der */
+        .nw-4 { top: 62%; left: 28%; animation-delay: 1.3s; } /* Abajo Izq */
+        .nw-5 { top: 38%; left: 18%; animation-delay: 1.7s; } /* Arriba Izq */
+
+        @keyframes float {
+            0% { transform: translate(-50%, -50%) translateY(-5px); }
+            100% { transform: translate(-50%, -50%) translateY(5px); }
+        }
+        @keyframes pulseCore {
+            0% { box-shadow: 0 0 15px rgba(242, 104, 34, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(242, 104, 34, 0.8); }
+            100% { box-shadow: 0 0 15px rgba(242, 104, 34, 0.4); }
+        }
+
+        /* Estilo de los Nodos (Glassmorfismo) */
+        .node {
+            width: 80px; height: 80px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .node img {
+            max-width: 65%; max-height: 65%; object-fit: contain;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        .node-center-style {
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, var(--azul-brand), #000);
+            border: 2px solid var(--naranja-brand);
+            flex-direction: column;
+        }
+        .node-center-style h2 { margin: 0; color: white; font-size: 14px; text-align: center; line-height: 1.1; }
+        .node-center-style span { color: var(--naranja-brand); font-size: 9px; text-transform: uppercase; margin-top: 2px; }
+
+        /* Efecto al hacer clic (Brillo intenso sin moverlo de lugar) */
+        .node.active {
+            border-color: var(--naranja-brand);
+            background: rgba(242, 104, 34, 0.15);
+            box-shadow: 0 0 35px var(--naranja-glow), inset 0 0 15px rgba(242, 104, 34, 0.3);
+            transform: scale(1.15);
+        }
+
+        /* Etiquetas */
+        .node-label {
+            position: absolute;
+            bottom: -25px; left: 50%;
+            transform: translateX(-50%);
+            color: #94a3b8; font-size: 11px; font-weight: 600;
+            white-space: nowrap; transition: color 0.3s;
+        }
+        .node.active + .node-label { color: var(--naranja-brand); font-weight: 800; }
+
+        /* Panel Desplegable (Glassmorfismo) */
+        .glass-panel {
+            position: absolute;
+            bottom: -100%; left: 0;
+            width: 100%; height: 60%;
+            background: rgba(8, 22, 43, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-top: 1px solid rgba(255,255,255,0.15);
+            border-radius: 35px 35px 0 0;
+            padding: 35px 25px;
+            box-sizing: border-box;
+            color: var(--blanco);
+            transition: bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 100;
+            box-shadow: 0 -10px 50px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column;
+        }
+
+        .glass-panel.show { bottom: 0; }
+
+        .close-btn {
+            position: absolute; top: 20px; right: 25px;
+            width: 30px; height: 30px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: none;
+            color: white; font-size: 16px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            transition: background 0.3s;
+        }
+        .close-btn:hover { background: var(--naranja-brand); }
+
+        .panel-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .panel-logo { width: 60px; height: 60px; background: rgba(255,255,255,0.05); border-radius: 15px; padding: 10px; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(255,255,255,0.1); }
+        .panel-logo img { max-width: 100%; max-height: 100%; }
+        
+        .panel-title { margin: 0; font-size: 22px; font-weight: 800; color: #fff; }
+        .panel-subtitle { color: var(--naranja-brand); font-size: 12px; font-weight: 600; text-transform: uppercase; margin-top: 3px; }
+        
+        .panel-content { font-size: 14px; line-height: 1.6; color: #cbd5e1; overflow-y: auto; padding-right: 10px; }
+        .panel-content strong { color: white; }
+        .panel-content ul { padding-left: 20px; margin-top: 10px; }
+        .panel-content li { margin-bottom: 8px; }
+
+        /* Scrollbar personalizada para el texto */
+        .panel-content::-webkit-scrollbar { width: 5px; }
+        .panel-content::-webkit-scrollbar-thumb { background: var(--naranja-brand); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="ambient-light light-orange"></div>
+        <div class="ambient-light light-blue"></div>
+
+        <div class="header">
+            <h1>Holding</h1>
+            <p>Grupo Peña</p>
+        </div>
+
+        <svg class="svg-connections">
+            <line x1="50%" y1="48%" x2="50%" y2="25%" class="energy-line"/>
+            <line x1="50%" y1="48%" x2="82%" y2="38%" class="energy-line"/>
+            <line x1="50%" y1="48%" x2="72%" y2="62%" class="energy-line"/>
+            <line x1="50%" y1="48%" x2="28%" y2="62%" class="energy-line"/>
+            <line x1="50%" y1="48%" x2="18%" y2="38%" class="energy-line"/>
+        </svg>
+
+        <div class="node-wrapper center-pos">
+            <div class="node node-center-style" id="node-jean" onclick="activateNode('jean')">
+                <h2>Jean<br>Peña</h2>
+                <span>Fundador</span>
+            </div>
+        </div>
+
+        <div class="node-wrapper nw-1">
+            <div class="node" id="node-afc" onclick="activateNode('afc')">
+                <img src="Sin título-1_AFC 1.png" alt="AFC Digital">
+            </div>
+            <div class="node-label"><p style="text-align: center;">AFC Digital<br> Académia Formación Contiua</p></div>
+        </div>
+
+        <div class="node-wrapper nw-2">
+            <div class="node" id="node-forwarder" onclick="activateNode('forwarder')">
+                <img src="Sin título-1_Forwarder 1.png" alt="Forwarder">
+            </div>
+            <div class="node-label">Forwarder Venture</div>
+        </div>
+
+        <div class="node-wrapper nw-3">
+            <div class="node" id="node-sublimacion" onclick="activateNode('sublimacion')">
+                <img src="Sin título-1-17.png" alt="Sublimación">
+            </div>
+            <div class="node-label"><p style="text-align: center;">Forwarder Venture <br> Sublimación</p></div>
+        </div>
+
+        <div class="node-wrapper nw-4">
+            <div class="node" id="node-nexgo" onclick="activateNode('nexgo')">
+                <img src="Sin título-1_Nexgo 1.png" alt="Nexgo">
+            </div>
+            <div class="node-label">Nexgo</div>
+        </div>
+
+        <div class="node-wrapper nw-5">
+            <div class="node" id="node-vitria" onclick="activateNode('vitria')">
+                <img src="Sin título-1_Vitria 1.png" alt="Vitria">
+            </div>
+            <div class="node-label"><p style="text-align: center;">Vitria<br>(Vitria.co)</div>
+        </div>
+
+        <div class="glass-panel" id="infoPanel">
+            <button class="close-btn" onclick="closePanel()">✕</button>
+            
+            <div class="panel-header">
+                <div class="panel-logo" id="panelLogoContainer">
+                    <img id="panelLogo" src="" alt="Logo">
+                </div>
+                <div>
+                    <h2 class="panel-title" id="panelTitle">Título</h2>
+                    <div class="panel-subtitle" id="panelSubtitle">Subtítulo</div>
+                </div>
+            </div>
+
+            <div class="panel-content" id="panelContent">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DATOS PROFESIONALES DE CADA EMPRESA
+        const companyData = {
+            'jean': {
+                logo: '', 
+                title: 'Jean Peña',
+                subtitle: 'Asesorías y Consultoría',
+                text: 'Consultor experto en negocios tecnológicos y transformación digital. <br><br><strong>Áreas de acción:</strong><ul><li>Asesorías personalizadas 1 a 1 para escalar modelos de negocio.</li><li>Automatización de procesos empresariales para PYMES.</li><li>Desarrollo de estrategias de marketing orientadas a la conversión.</li></ul>'
+            },
+            'afc': {
+                logo: 'Sin título-1_AFC 1.png',
+                title: 'AFC Digital',
+                subtitle: 'Academia & Infoproductos',
+                text: 'Centro de educación digital enfocado en la democratización del conocimiento técnico y empresarial.<br><br><strong>Servicios:</strong><ul><li>Venta de infoproductos estratégicos.</li><li>Capacitación en herramientas de vanguardia para emprendedores.</li><li>Aceleración de habilidades digitales para dueños de negocio.</li></ul>'
+            },
+            'forwarder': {
+                logo: 'Sin título-1_Forwarder 1.png',
+                title: 'Forwarder Venture',
+                subtitle: 'Retail & Tendencias',
+                text: 'Comercializadora ágil especializada en productos de alta demanda y rotación rápida.<br><br><strong>Líneas de negocio:</strong><ul><li>Venta de artículos de tecnología y gadgets.</li><li>Soluciones innovadoras y productos para el hogar.</li><li>Identificación y distribución de tendencias virales del mercado.</li></ul>'
+            },
+            'sublimacion': {
+                logo: 'Sin título-1-17.png',
+                title: 'F.V. Sublimación',
+                subtitle: 'Personalización de Objetos',
+                text: 'División operativa enfocada en materializar marcas a través de objetos de uso diario.<br><br><strong>Especialidades:</strong><ul><li>Estampado y sublimación de tazas, camisetas y gorras.</li><li>Creación de kits corporativos y merchandising para eventos.</li><li>Alta calidad y durabilidad en personalización de regalos empresariales.</li></ul>'
+            },
+            'nexgo': {
+                logo: 'Sin título-1_Nexgo 1.png',
+                title: 'Nexgo',
+                subtitle: 'Soluciones de Software',
+                text: 'Desarrollo de herramientas tecnológicas y ecosistemas SaaS diseñados específicamente para resolver problemas reales.<br><br><strong>Enfoque:</strong><ul><li>Sistemas de inventario y facturación (POS).</li><li>Plataformas para digitalización de negocios tradicionales.</li><li>Modelos de software accesibles sin fatiga de suscripciones.</li></ul>'
+            },
+            'vitria': {
+                logo: 'Sin título-1_Vitria 1.png',
+                title: 'Vitria.co',
+                subtitle: 'Catálogos & Web',
+                text: 'La solución definitiva para que las MiPymes en Latinoamérica den el salto a internet de manera profesional.<br><br><strong>Características:</strong><ul><li>Creación intuitiva de catálogos y menús interactivos.</li><li>Presencia online inmediata bajo el dominio <strong>tuempresa.vitria.co</strong>.</li><li>Diseño enfocado en maximizar el contacto vía WhatsApp y redes sociales.</li></ul>'
+            }
+        };
+
+        // Lógica de Interacción
+        function activateNode(nodeId) {
+            // 1. Quitar la clase 'active' de todos los nodos
+            document.querySelectorAll('.node').forEach(el => el.classList.remove('active'));
+            
+            // 2. Añadir la clase 'active' (El brillo intenso) solo al nodo clickeado
+            document.getElementById('node-' + nodeId).classList.add('active');
+
+            // 3. Cargar la información en el panel
+            const data = companyData[nodeId];
+            document.getElementById('panelTitle').innerHTML = data.title;
+            document.getElementById('panelSubtitle').innerHTML = data.subtitle;
+            document.getElementById('panelContent').innerHTML = data.text;
+
+            // Manejar si hay logo o no (Ej: Jean Peña)
+            const logoBox = document.getElementById('panelLogoContainer');
+            if(data.logo !== '') {
+                logoBox.style.display = 'flex';
+                document.getElementById('panelLogo').src = data.logo;
+            } else {
+                logoBox.style.display = 'none';
+            }
+
+            // 4. Subir el panel de cristal
+            document.getElementById('infoPanel').classList.add('show');
+        }
+
+        function closePanel() {
+            // Bajar el panel
+            document.getElementById('infoPanel').classList.remove('show');
+            // Quitar el brillo de cualquier nodo seleccionado
+            document.querySelectorAll('.node').forEach(el => el.classList.remove('active'));
+        }
+    </script>
+</body>
+</html>
